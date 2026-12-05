@@ -10,7 +10,7 @@ from .tensor import (
     rand,
     rand_like,
     zeros_like,
-    gradient_engine
+    set_gradient_engine
 )
 
 __all__ = [
@@ -19,7 +19,7 @@ __all__ = [
     "GPUArray",
     "AutoGrad",
     "OpenCLBackend",
-    "gradient_engine",
+    "set_gradient_engine",
     "get_gpu_info",
     "GradEngine",
     "ones_like",
