@@ -1,10 +1,9 @@
 import numpy as np
-import krnl
+
 from krnl import nn
-from krnl import Tensor, Device, AutoGrad
+from krnl import Tensor, Device, set_gradient_engine, AutoGrad
 
-
-
+set_gradient_engine(AutoGrad())
 
 def main():
     gpu = Device("GPU")
