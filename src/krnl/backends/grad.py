@@ -61,7 +61,7 @@ class GradEngine:
             tensor._backward()
 
 
-class AutoGrad:
+class AutoGrad(GradEngine):
     """
     Collection of backward-closure factories, one per Tensor operation.
 
