@@ -138,7 +138,8 @@ class OpenCLBackend:
 
     def upload(self, data):
         data = np.asarray(data, dtype=np.float32)
-        data = np.ascontiguousarray(data)
+        if data.ndim > 0:
+            data = np.ascontiguousarray(data)
 
         return cl_array.to_device(
             self.queue,
