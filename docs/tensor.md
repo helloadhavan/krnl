@@ -113,10 +113,36 @@ print(x.grad)  # dy/dx = 2*x + 3 = 7.0
 3. Gradients are accumulated via `_accumulate_grad`, which handles the case where a tensor is used in multiple operations.
 4. Broadcasted gradients are reduced to match the original tensor shape via `_reduce_broadcasted_gradient`.
 
+### Gradient engines
+
+The per-operation backward factories and the reverse-mode pass are provided by the tensor's `grad_engine`:
+
+| Class | Responsibility |
+|---|---|
+| `GradEngine` | Default engine; inherits every operation factory from `AutoGrad` and adds `backward()`. |
+| `AutoGrad` | Collection of `*_backward` closure factories used by `Tensor` operations. |
+
+`set_gradient_engine(engine)` swaps the default engine for tensors created **after** the call:
+
+```python
+from krnl import Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
+# Gradient engine set to: AutoGrad
+
+x = Tensor([[3.0]], requires_grad=True)
+y = (x * x).sum()
+y.backward()
+print(x.grad)  # [[6.0]]
+```
+
+Pass `grad_engine=` to the `Tensor` constructor to use a specific engine for one graph instead of the global default.
+
 ### Constraints
 
 - `.backward()` can only be called on a scalar (single-element) tensor.
 - Gradient computation is not supported across different devices.
+- A tensor keeps whatever engine it was created with; changing the default later does not retroactively affect it.
 
 ## Device Transfer
 

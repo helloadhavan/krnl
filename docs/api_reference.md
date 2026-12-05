@@ -12,6 +12,9 @@ import krnl
 |---|---|---|
 | `krnl.Tensor` | class | Core tensor with autograd support |
 | `krnl.Device` | class | CPU/GPU device abstraction |
+| `krnl.GradEngine` | class | Default autograd engine (backward pass + gradient ops) |
+| `krnl.AutoGrad` | class | Backward-closure factories for every tensor operation |
+| `krnl.set_gradient_engine` | function | Replace the default gradient engine used by new tensors |
 | `krnl.save` | function | Serialize state dicts and tensors to disk |
 | `krnl.load` | function | Deserialize state dicts and tensors from disk |
 | `krnl.rand` | function | Create a random tensor with a given shape |
@@ -193,6 +196,30 @@ Tensor(data, device=None, requires_grad=False)
 ### Operators
 
 `+`, `-`, `*`, `@`, `**`, `-` (unary negation), `abs()`, `>`, `<` — all with reverse variants where applicable.
+
+## Gradient Engine
+
+Every `Tensor` owns a `grad_engine` that supplies the backward closure for each operation and the reverse-mode pass invoked by `.backward()`.
+
+| Name | Description |
+|---|---|
+| `GradEngine` | Default engine. Subclasses `AutoGrad` and adds the topological-sort `backward()` pass. |
+| `AutoGrad` | Per-operation backward-closure factories (`add_backward`, `matmul_backward`, `relu_backward`, ...). |
+| `set_gradient_engine(engine)` | Replace the engine assigned to tensors created without an explicit `grad_engine`. |
+
+```python
+from krnl import Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
+# Gradient engine set to: AutoGrad
+
+x = Tensor([[2.0]], requires_grad=True)
+y = (x ** 2).sum()
+y.backward()
+print(x.grad)  # [[4.0]]
+```
+
+`set_gradient_engine()` must be called **before** creating the tensors it should affect; existing tensors keep the engine they were constructed with. Tensors also accept `grad_engine=` directly to override the global default for a single graph.
 
 ## Device
 
