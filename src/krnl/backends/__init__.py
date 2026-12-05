@@ -1,6 +1,7 @@
 """Backends package for krnl."""
 
 from .device import Device
+from .grad import GradEngine, AutoGrad
 from .GPU_processer import OpenCLBackend, get_gpu_info, GPUArray
 from .tensor import (
     Tensor,
@@ -15,7 +16,9 @@ __all__ = [
     "Tensor",
     "Device",
     "GPUArray",
+    "AutoGrad",
     "OpenCLBackend",
+    "GradEngine",
     "get_gpu_info",
     "ones_like",
     "zeros_like",
