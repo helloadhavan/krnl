@@ -1,7 +1,9 @@
 import numpy as np
-
+import krnl
 from krnl import nn
-from krnl import Tensor, Device
+from krnl import Tensor, Device, AutoGrad
+
+krnl.gradient_engine = AutoGrad()
 
 
 def main():
