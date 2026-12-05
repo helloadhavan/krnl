@@ -10,7 +10,11 @@ from .GPU_processer import (
 from .device import Device
 from .grad import GradEngine
 
-gradient_engine = GradEngine()
+grad_engine = GradEngine()
+
+def set_gradient_engine(engine: GradEngine):
+    global grad_engine
+    grad_engine = engine
 
 class Tensor:
     def __init__(
