@@ -10,11 +10,14 @@ from .GPU_processer import (
 from .device import Device
 from .grad import GradEngine
 
-grad_engine = GradEngine()
+_default_grad_engine = GradEngine()
+
 
 def set_gradient_engine(engine: GradEngine):
-    global grad_engine
-    grad_engine = engine
+    """Replace the engine used by tensors created without an explicit one."""
+    global _default_grad_engine
+    _default_grad_engine = engine
+    print(f"Gradient engine set to: {engine.__class__.__name__}")
 
 class Tensor:
     def __init__(
@@ -32,7 +35,9 @@ class Tensor:
         self.device = device
         self.requires_grad = requires_grad
         self.grad = None
-        self.grad_engine = grad_engine if grad_engine is not None else grad_engine
+        self.grad_engine = (
+            grad_engine if grad_engine is not None else _default_grad_engine
+        )
 
         if self.device.device == "GPU":
             self.backend = OpenCLBackend.instance(
