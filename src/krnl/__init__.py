@@ -7,6 +7,8 @@ from .backends.load import load
 from .backends import (
     Device,
     OpenCLBackend,
+    AutoGrad,
+    GradEngine,
     Tensor,
     full_like,
     get_gpu_info,
@@ -24,6 +26,8 @@ __all__ = [
     "Tensor",
     "Device",
     "OpenCLBackend",
+    "GradEngine",
+    "AutoGrad",
     "get_gpu_info",
     "ones_like",
     "zeros_like",
