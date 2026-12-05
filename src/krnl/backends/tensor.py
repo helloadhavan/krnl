@@ -8,8 +8,9 @@ from .GPU_processer import (
     OpenCLBackend,
 )
 from .device import Device
-from .grad import AutoGrad, GradEngine
+from .grad import GradEngine
 
+gradient_engine = GradEngine()
 
 class Tensor:
     def __init__(
@@ -27,7 +28,7 @@ class Tensor:
         self.device = device
         self.requires_grad = requires_grad
         self.grad = None
-        self.grad_engine = grad_engine if grad_engine is not None else GradEngine()
+        self.grad_engine = grad_engine if grad_engine is not None else gradient_engine
 
         if self.device.device == "GPU":
             self.backend = OpenCLBackend.instance(
