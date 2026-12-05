@@ -32,7 +32,7 @@ class Tensor:
         self.device = device
         self.requires_grad = requires_grad
         self.grad = None
-        self.grad_engine = grad_engine if grad_engine is not None else gradient_engine
+        self.grad_engine = grad_engine if grad_engine is not None else grad_engine
 
         if self.device.device == "GPU":
             self.backend = OpenCLBackend.instance(
