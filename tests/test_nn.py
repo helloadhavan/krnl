@@ -1,7 +1,7 @@
 import random
 import numpy as np
 
-import krnl as nn
+from krnl import nn
 from krnl.backends.tensor import Tensor
 from krnl.nn import Linear, ReLU, optim
 
