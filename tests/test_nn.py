@@ -77,7 +77,8 @@ def make_example(a, b):
     target = 1.0 if a == b else 0.0
 
     # Linear expects the last input dimension to have size 1.
-    x = Tensor([feature])
+    # Use a 2-D input so the prediction matches the target's (1, 1) shape.
+    x = Tensor([[feature]])
     y = Tensor([[target]])
 
     return x, y
