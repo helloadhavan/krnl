@@ -1,4 +1,4 @@
-# krnl 0.7.1 [Latest] Documentation 
+# krnl 1.0.0 [Latest] Documentation
 
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/krnl?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/krnl)
 
@@ -18,7 +18,7 @@
 ## Table of Contents
 
 - [Getting Started](getting_started.md) — installation, quick start, and first training loop
-- [Tensor](tensor.md) — the core data structure and autograd engine
+- [Tensor](tensor.md) — the core data structure and autograd engine, including gradient engines
 - [Device](device.md) — CPU and GPU device abstraction
 - [Neural Network Modules](nn.md) — layers, activations, and the `Module` base class
 - [Loss Functions](loss.md) — MSE, MAE, Huber, BCE and cross-entropy loss
@@ -35,10 +35,12 @@
 import numpy as np
 
 from krnl import nn
-from krnl import Tensor
+from krnl import Tensor, AutoGrad, set_gradient_engine
 
 
 def main():
+    set_gradient_engine(AutoGrad())
+
     dx = []
     dy = []
 

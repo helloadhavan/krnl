@@ -35,9 +35,11 @@ To use the OpenCL backend, make sure your system has a compatible OpenCL runtime
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
 
 def main():
+    set_gradient_engine(AutoGrad())
+
     dx = [float(i) for i in range(10)]
     dy = [float(i * 2 + 1) for i in range(10)]
 
@@ -69,7 +71,9 @@ if __name__ == "__main__":
 The `Tensor` class is the foundation of the library. It stores numeric data, tracks computation history, and supports reverse-mode automatic differentiation.
 
 ```python
-from krnl import Tensor
+from krnl import Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 a = Tensor([[1.0, 2.0]], requires_grad=True)
 b = Tensor([[3.0, 4.0]], requires_grad=True)
@@ -79,6 +83,28 @@ print(a.grad)  # [3.0, 4.0]
 ```
 
 Key operations: `+`, `-`, `*`, `/`, `@`, `**`, `-x`, `abs()`, `relu()`, `sigmoid()`, `softmax()`, `log()`, `clip()`, `sum()`, `mean()`, `.T`, `reshape()`.
+
+### Gradient engine
+
+Each `Tensor` owns a `grad_engine` that supplies both the per-operation backward closures and the reverse-mode pass used by `.backward()`.
+
+| Class | Role |
+|---|---|
+| `GradEngine` | Default engine. Inherits every operation factory from `AutoGrad` and adds the topological-sort `backward()` pass. |
+| `AutoGrad` | Collection of `*_backward` closure factories shared by all tensor operations. |
+
+`set_gradient_engine()` swaps the default engine for tensors created **after** the call. Pass `grad_engine=` to the `Tensor` constructor to override it for a single graph.
+
+```python
+from krnl import Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
+# Gradient engine set to: AutoGrad
+
+x = Tensor([[2.0]], requires_grad=True)
+(x ** 2).sum().backward()
+print(x.grad)  # [[4.0]]
+```
 
 ### Device abstraction
 
@@ -113,7 +139,9 @@ The `nn` module provides building blocks for simple models.
 | `Residual(model)` | Skip connection: `x + model(x)` |
 
 ```python
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 model = nn.Sequential(
     nn.Linear(4, 8, bias=True),
@@ -175,8 +203,10 @@ optimizer = nn.optim.Adam(model._parameters.values(), learning_rate=0.001)
 
 ```python
 import numpy as np
-from krnl import Tensor
+from krnl import Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
+
+set_gradient_engine(AutoGrad())
 
 inputs = Tensor(np.random.randn(100, 4).astype(np.float32))
 labels = Tensor(np.random.randn(100, 1).astype(np.float32))
@@ -199,9 +229,11 @@ for batch_inputs, batch_labels, batch_idx in loader:
 The `Trainer` class provides a high-level training loop that handles forward passes, loss computation, backpropagation, and optimizer steps automatically.
 
 ```python
-from krnl import nn
+from krnl import nn, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
 from krnl.train import Trainer, TrainerArguments
+
+set_gradient_engine(AutoGrad())
 
 model = nn.Sequential(
     nn.Linear(4, 8, bias=True),
@@ -253,7 +285,8 @@ krnl/
 ├── src/krnl/
 │   ├── __init__.py
 │   ├── backends/
-│   │   ├── tensor.py          # Tensor class and autograd
+│   │   ├── tensor.py          # Tensor class
+│   │   ├── grad.py            # GradEngine / AutoGrad backward pass
 │   │   ├── device.py          # CPU/GPU device abstraction
 │   │   ├── GPU_processer.py   # OpenCL backend and GPUArray
 │   │   ├── kernels.py         # OpenCL kernel source code
@@ -278,8 +311,16 @@ krnl/
 
 ## Running tests
 
+Install the package first (the tests import `krnl`, not `src.krnl`):
+
 ```bash
-python -m pytest tests/
+pip install -e .
+```
+
+Then run every test file:
+
+```bash
+for f in tests/test_*.py; do python "$f" || break; done
 ```
 
 Or run individual test files:
@@ -289,7 +330,7 @@ python tests/test_tensor.py
 python tests/test_loss_functions.py
 ```
 
-The OpenCL tests require a valid OpenCL installation and compatible device.
+The test files are plain scripts with `if __name__ == "__main__":` entry points, so they do not require `pytest`. The OpenCL tests require a valid OpenCL installation and compatible device; `tests/test_opencl_backend.py`, `tests/test_GPU_array.py`, `tests/test_complex_gpu_functions.py`, and `tests/test_basic_gpu_training.py` will fail without one.
 
 ## Project status
 

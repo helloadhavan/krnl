@@ -85,7 +85,9 @@ Parameter(data, device=None)
 A fully connected (dense) layer that computes `y = x @ W + b`.
 
 ```python
-from krnl import nn, Tensor, Device
+from krnl import nn, Tensor, Device, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 layer = nn.Linear(in_features=4, out_features=8, bias=True, device=Device("CPU"))
 x = Tensor([[1.0, 2.0, 3.0, 4.0]])

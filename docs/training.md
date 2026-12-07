@@ -145,9 +145,11 @@ Returns a scalar `Tensor` containing the validation loss.
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
 from krnl.train import Trainer, TrainerArguments
+
+set_gradient_engine(AutoGrad())
 
 # Generate synthetic data: y = 2*x1 + 3*x2 - x3 + noise
 np.random.seed(42)

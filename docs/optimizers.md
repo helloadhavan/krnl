@@ -143,7 +143,9 @@ optimizer = nn.optim.MuonAdam(
 ### Manual loop
 
 ```python
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 model = nn.Linear(in_features=4, out_features=1, bias=True)
 criterion = nn.loss.MSELoss()
@@ -167,9 +169,11 @@ For mini-batch training over a dataset, use `Trainer` and `TrainerArguments` to 
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
 from krnl.train import Trainer, TrainerArguments
+
+set_gradient_engine(AutoGrad())
 
 inputs = Tensor(np.random.randn(100, 4).astype(np.float32))
 labels = Tensor(np.random.randn(100, 1).astype(np.float32))

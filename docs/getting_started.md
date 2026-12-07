@@ -23,7 +23,9 @@ To use the GPU backend, make sure your system has a compatible OpenCL runtime an
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 # Prepare data: y = 2x + 1
 dx = [float(i) for i in range(10)]
@@ -62,7 +64,9 @@ for epoch in range(100):
 To run the same model on an OpenCL GPU, pass a `Device` when creating the model and tensors:
 
 ```python
-from krnl import nn, Tensor, Device
+from krnl import nn, Tensor, Device, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 device = Device("GPU", device_id=0)
 
@@ -79,15 +83,21 @@ loss.backward()
 optimizer.step()
 ```
 
+All tensors participating in a graph must live on the same device. The autograd engine selects CPU or GPU code paths from each tensor's `device`, so no extra configuration is required beyond `device=gpu`.
+
+If you swap the default gradient engine with `set_gradient_engine()`, call it before constructing GPU tensors — each tensor stores the engine present at construction time.
+
 ## Training with Dataset, DataLoader, and Trainer
 
 For larger datasets you can use `Dataset`, `DataLoader`, and `Trainer` to handle mini-batch iteration and the training loop automatically:
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
 from krnl.train import Trainer, TrainerArguments
+
+set_gradient_engine(AutoGrad())
 
 # Prepare data
 X = np.random.randn(100, 1).astype(np.float32)

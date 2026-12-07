@@ -28,7 +28,9 @@ The `save` function recursively converts all `Tensor` and `GPUArray` values to n
 ### Examples
 
 ```python
-from krnl import save, nn, Device
+from krnl import save, nn, Device, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 model = nn.Linear(in_features=10, out_features=5, bias=True, device=Device("CPU"))
 optimizer = nn.optim.Adam(model._parameters.values())

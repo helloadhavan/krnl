@@ -10,8 +10,10 @@ The `data` module provides utilities for organising training data into datasets 
 
 ```python
 import numpy as np
-from krnl import Tensor
+from krnl import Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset
+
+set_gradient_engine(AutoGrad())
 
 inputs = Tensor(np.random.randn(100, 4).astype(np.float32))
 labels = Tensor(np.random.randn(100, 1).astype(np.float32))
@@ -103,9 +105,11 @@ print(len(loader))  # 3 (last batch of 1 is dropped)
 
 ```python
 import numpy as np
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
 from krnl.data import Dataset, DataLoader
 from krnl.train import Trainer, TrainerArguments
+
+set_gradient_engine(AutoGrad())
 
 inputs = Tensor(np.random.randn(200, 4).astype(np.float32))
 labels = Tensor(np.random.randn(200, 1).astype(np.float32))

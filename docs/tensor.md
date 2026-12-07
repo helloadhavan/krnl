@@ -7,7 +7,10 @@ The `Tensor` class is the foundation of krnl. It stores numeric data, tracks com
 ## Creating Tensors
 
 ```python
-from krnl import Tensor, Device
+from krnl import Tensor, Device, AutoGrad, set_gradient_engine
+
+# Select the autograd engine before creating tensors.
+set_gradient_engine(AutoGrad())
 
 # From a Python list (defaults to CPU, float32)
 t = Tensor([1.0, 2.0, 3.0])

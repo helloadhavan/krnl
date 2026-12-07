@@ -7,7 +7,9 @@ krnl provides a set of loss functions for regression and classification tasks. A
 ## Usage
 
 ```python
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 criterion = nn.loss.MSELoss()
 
@@ -143,7 +145,9 @@ BCELoss(reduction="mean", epsilon=1e-15)
 BCELoss is commonly paired with a `Sigmoid` activation for binary classification:
 
 ```python
-from krnl import nn, Tensor
+from krnl import nn, Tensor, AutoGrad, set_gradient_engine
+
+set_gradient_engine(AutoGrad())
 
 model = nn.Sequential(
     nn.Linear(4, 8, bias=True),
