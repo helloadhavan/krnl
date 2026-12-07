@@ -1,6 +1,6 @@
 # test_opencl_backend.py
 
-from src.krnl.backends.tensor import Tensor
+from krnl.backends.tensor import Tensor
 
 
 def test_tensor_backward_for_addition():
