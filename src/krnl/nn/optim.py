@@ -73,6 +73,19 @@ class Adam(Optimizer):
             return cl_array.zeros(data.queue, data.shape, dtype=np.float32)
         return np.zeros_like(data, dtype=np.float32)
 
+    @staticmethod
+    def _to_numpy(array):
+        if hasattr(array, "get"):
+            return np.asarray(array.get(), dtype=np.float32)
+        return np.asarray(array, dtype=np.float32)
+
+    @staticmethod
+    def _to_parameter_dtype(array, parameter):
+        if hasattr(parameter.data, "queue"):
+            import pyopencl.array as cl_array
+            return cl_array.to_device(parameter.data.queue, np.asarray(array, dtype=np.float32))
+        return np.asarray(array, dtype=np.float32)
+
     def step(self):
         self.step_count += 1
         for parameter in self.param:
@@ -87,18 +100,25 @@ class Adam(Optimizer):
                 }
 
             state = self.state[parameter_id]
-            gradient = parameter.grad
-            m = state["m"]
-            v = state["v"]
+            gradient = self._to_numpy(parameter.grad)
+            m = self._to_numpy(state["m"])
+            v = self._to_numpy(state["v"])
 
-            m *= self.beta1
-            m += (1.0 - self.beta1) * gradient
-            v *= self.beta2
-            v += (1.0 - self.beta2) * (gradient * gradient)
+            m = self.beta1 * m + (1.0 - self.beta1) * gradient
+            v = self.beta2 * v + (1.0 - self.beta2) * (gradient * gradient)
 
             m_hat = m / (1.0 - self.beta1 ** self.step_count)
             v_hat = v / (1.0 - self.beta2 ** self.step_count)
-            parameter.data -= self.learning_rate * (m_hat / (np.sqrt(v_hat) + self.epsilon))
+            update = m_hat / (np.sqrt(v_hat) + self.epsilon)
+
+            state["m"] = m
+            state["v"] = v
+
+            if hasattr(parameter.data, "queue"):
+                gpu_update = self._to_parameter_dtype(update, parameter)
+                parameter.data -= self.learning_rate * gpu_update
+            else:
+                parameter.data -= self.learning_rate * update
 
 
 class Muon(Optimizer):
