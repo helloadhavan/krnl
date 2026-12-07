@@ -1,7 +1,7 @@
 import numpy as np
 
-import nn as nn
-from src.krnl.backends.tensor import Tensor
+import krnl as nn
+from krnl.backends.tensor import Tensor
 
 
 def main():
