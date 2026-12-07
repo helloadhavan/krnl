@@ -1,9 +1,9 @@
 import random
 import numpy as np
 
-import nn
-from src.krnl.backends.tensor import Tensor
-from nn import Linear, ReLU, optim
+import krnl as nn
+from krnl.backends.tensor import Tensor
+from krnl.nn import Linear, ReLU, optim
 
 
 class EqualityModel:
