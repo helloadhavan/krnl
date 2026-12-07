@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.krnl.backends.GPU_processer import OpenCLBackend
+from krnl.backends.GPU_processer import OpenCLBackend
 
 
 def main():
@@ -26,9 +26,9 @@ def main():
         )
     )
 
-    addition = backend.__add__(a, b)
-    multiplication = backend.__mul__(a, b)
-    matrix_multiplication = backend.__matmul__(a, b)
+    addition = backend.add(a, b)
+    multiplication = backend.mul(a, b)
+    matrix_multiplication = backend.matmul(a, b)
 
     print("a + b:")
     print(addition.get())
