@@ -1,4 +1,4 @@
-from src.krnl.backends import get_gpu_info, GPUArray
+from krnl.backends import get_gpu_info, GPUArray
 
 print(get_gpu_info())
 

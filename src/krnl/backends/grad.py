@@ -15,53 +15,7 @@ from __future__ import annotations
 import numpy as np
 
 
-class GradEngine:
-    """Topological-sort backward pass over a Tensor computation graph."""
-
-    @staticmethod
-    def backward(root_tensor):
-        """
-        Run reverse-mode autodiff starting from *root_tensor*.
-
-        Parameters
-        ----------
-        root_tensor : Tensor
-            Must be a **scalar** (single-element) tensor.
-        """
-        from .GPU_processer import GPUArray
-
-        if root_tensor.data.size != 1:
-            raise ValueError("backward() requires a scalar output or loss")
-
-        # --- build topological order ---
-        topo: list = []
-        visited: set = set()
-
-        def _build(tensor):
-            if tensor in visited:
-                return
-            visited.add(tensor)
-            for parent in tensor._prev:
-                _build(parent)
-            topo.append(tensor)
-
-        _build(root_tensor)
-
-        # --- seed gradient ---
-        if root_tensor.device.device == "CPU":
-            root_tensor.grad = np.ones_like(root_tensor.data, dtype=np.float32)
-        else:
-            root_tensor.grad = GPUArray.ones(
-                root_tensor.data.shape,
-                backend=root_tensor.backend,
-            )
-
-        # --- propagate ---
-        for tensor in reversed(topo):
-            tensor._backward()
-
-
-class AutoGrad(GradEngine):
+class AutoGrad:
     """
     Collection of backward-closure factories, one per Tensor operation.
 
@@ -477,6 +431,63 @@ class AutoGrad(GradEngine):
                 acc(self_tensor, Tensor(grad, device=self_tensor.device))
 
         return _backward
+
+    @staticmethod
+    def backward(root_tensor):
+        """Run the reverse pass using the full :class:`GradEngine` implementation."""
+        return GradEngine.backward(root_tensor)
+
+
+class GradEngine(AutoGrad):
+    """Gradient engine used by :class:`Tensor`.
+
+    Inherits every per-operation backward-closure factory from
+    :class:`AutoGrad` and adds the topological-sort :meth:`backward` pass,
+    so one instance can both build closures during the forward pass and
+    run the reverse pass.
+    """
+
+    @staticmethod
+    def backward(root_tensor):
+        """
+        Run reverse-mode autodiff starting from *root_tensor*.
+
+        Parameters
+        ----------
+        root_tensor : Tensor
+            Must be a **scalar** (single-element) tensor.
+        """
+        from .GPU_processer import GPUArray
+
+        if root_tensor.data.size != 1:
+            raise ValueError("backward() requires a scalar output or loss")
+
+        # --- build topological order ---
+        topo: list = []
+        visited: set = set()
+
+        def _build(tensor):
+            if tensor in visited:
+                return
+            visited.add(tensor)
+            for parent in tensor._prev:
+                _build(parent)
+            topo.append(tensor)
+
+        _build(root_tensor)
+
+        # --- seed gradient ---
+        if root_tensor.device.device == "CPU":
+            root_tensor.grad = np.ones_like(root_tensor.data, dtype=np.float32)
+        else:
+            root_tensor.grad = GPUArray.ones(
+                root_tensor.data.shape,
+                backend=root_tensor.backend,
+            )
+
+        # --- propagate ---
+        for tensor in reversed(topo):
+            tensor._backward()
 
 
 __all__ = ["GradEngine", "AutoGrad"]
