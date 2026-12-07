@@ -4,8 +4,8 @@ Tests for Tanh, GELU, and Sequential layers.
 
 import numpy as np
 
-from src.krnl.backends.tensor import Tensor
-from src.krnl.nn.model_utils import Tanh, GELU, Sequential, Linear, ReLU, Sigmoid
+from krnl.backends.tensor import Tensor
+from krnl.nn.model_utils import Tanh, GELU, Sequential, Linear, ReLU, Sigmoid
 
 
 # ── Tanh ─────────────────────────────────────────────────────────────
