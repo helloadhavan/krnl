@@ -2,6 +2,7 @@
 
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/krnl?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/krnl) 
 ![python](https://img.shields.io/badge/language-python-blue?style=flat-square)
+![version](https://img.shields.io/badge/v1.0.0-5CE65C?style=for-the-badge)
 
 `krnl` is a lightweight, educational machine learning library written in Python on top of NumPy, with experimental OpenCL support for device-aware tensor computation.
 
