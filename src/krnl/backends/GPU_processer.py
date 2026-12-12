@@ -226,7 +226,6 @@ class OpenCLBackend:
 
         return self._kernel(program_name, name)
 
-
     def upload(self, data):
         data = np.asarray(data, dtype=np.float32)
         if data.ndim > 0:
