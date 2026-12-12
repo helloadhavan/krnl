@@ -305,80 +305,125 @@ class OpenCLBackend:
                 "Arrays must use the same OpenCL context."
             )
 
-        if a.shape != b.shape:
-            raise ValueError(
-                f"Shapes must match: {a.shape} != {b.shape}"
-            )
-
         return a, b
 
     @staticmethod
     def _global_size(size):
         return (int(size),)
 
-    def add(self, a, b):
-        a, b = self._validate_binary_inputs(a, b)
-        out = cl_array.empty_like(a)
+    @staticmethod
+    def _broadcast_plan(a_shape, b_shape):
+        """
+        Compute the broadcast output shape and per-operand strides.
 
-        self.elementwise_program.add_f32(
+        Follows NumPy broadcasting rules: shapes are aligned on the
+        trailing dimension, and a size of 1 (or a missing dimension)
+        is broadcast to the other operand's size.
+
+        Returns
+        -------
+        (out_shape, a_strides, b_strides) where the strides are in
+        element units, padded to ``out_ndim`` and with 0 for axes
+        that are broadcast.
+        """
+        a_shape = tuple(a_shape)
+        b_shape = tuple(b_shape)
+        ndim = max(len(a_shape), len(b_shape))
+
+        a_padded = (1,) * (ndim - len(a_shape)) + a_shape
+        b_padded = (1,) * (ndim - len(b_shape)) + b_shape
+
+        out_shape = []
+        for a_dim, b_dim in zip(a_padded, b_padded):
+            if a_dim == b_dim or b_dim == 1:
+                out_shape.append(a_dim)
+            elif a_dim == 1:
+                out_shape.append(b_dim)
+            else:
+                raise ValueError(
+                    f"Shapes are not broadcastable: "
+                    f"{a_shape} vs {b_shape}"
+                )
+
+        out_shape = tuple(out_shape)
+
+        def _strides(shape):
+            strides = [0] * ndim
+            stride = 1
+            for axis in range(ndim - 1, -1, -1):
+                if shape[axis] == 1 and out_shape[axis] != 1:
+                    strides[axis] = 0
+                elif shape[axis] == 1 and out_shape[axis] == 1:
+                    strides[axis] = 0
+                else:
+                    strides[axis] = stride
+                stride *= shape[axis]
+            return strides
+
+        return out_shape, _strides(a_padded), _strides(b_padded)
+
+    def _broadcast_binary(self, a, b, kernel_name):
+        """
+        Run a broadcasting element-wise kernel for ``a OP b``.
+        """
+        a, b = self._validate_binary_inputs(a, b)
+
+        out_shape, a_strides, b_strides = self._broadcast_plan(
+            a.shape, b.shape
+        )
+
+        out = cl_array.empty(
             self.queue,
-            self._global_size(a.size),
+            out_shape,
+            dtype=np.float32,
+        )
+
+        ndim = len(out_shape)
+
+        # Empty arrays have nothing to compute.
+        if out.size == 0:
+            return out
+
+        out_shape_buf = cl_array.to_device(
+            self.queue,
+            np.asarray(out_shape, dtype=np.uint32),
+        )
+        a_strides_buf = cl_array.to_device(
+            self.queue,
+            np.asarray(a_strides, dtype=np.uint32),
+        )
+        b_strides_buf = cl_array.to_device(
+            self.queue,
+            np.asarray(b_strides, dtype=np.uint32),
+        )
+
+        getattr(self.elementwise_program, kernel_name)(
+            self.queue,
+            self._global_size(out.size),
             None,
             a.data,
             b.data,
             out.data,
-            np.uint32(a.size),
+            np.uint32(out.size),
+            np.uint32(ndim),
+            out_shape_buf.data,
+            a_strides_buf.data,
+            b_strides_buf.data,
         )
 
         return out
+
+    def add(self, a, b):
+        return self._broadcast_binary(a, b, "add_bcast_f32")
 
     def sub(self, a, b):
-        a, b = self._validate_binary_inputs(a, b)
-        out = cl_array.empty_like(a)
-
-        self.elementwise_program.sub_f32(
-            self.queue,
-            self._global_size(a.size),
-            None,
-            a.data,
-            b.data,
-            out.data,
-            np.uint32(a.size),
-        )
-
-        return out
+        return self._broadcast_binary(a, b, "sub_bcast_f32")
 
     def mul(self, a, b):
-        a, b = self._validate_binary_inputs(a, b)
-        out = cl_array.empty_like(a)
-
-        self.elementwise_program.mul_f32(
-            self.queue,
-            self._global_size(a.size),
-            None,
-            a.data,
-            b.data,
-            out.data,
-            np.uint32(a.size),
-        )
-
-        return out
+        return self._broadcast_binary(a, b, "mul_bcast_f32")
 
     def div(self, a, b):
-        a, b = self._validate_binary_inputs(a, b)
-        out = cl_array.empty_like(a)
-
-        self.elementwise_program.div_f32(
-            self.queue,
-            self._global_size(a.size),
-            None,
-            a.data,
-            b.data,
-            out.data,
-            np.uint32(a.size),
-        )
-
-        return out
+        return self._broadcast_binary(a, b, "div_bcast_f32")
 
     def neg(self, a):
         a = self._validate_array(a)
