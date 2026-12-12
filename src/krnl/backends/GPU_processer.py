@@ -996,12 +996,6 @@ class GPUArray:
     def _binary(self, other, operation):
         other = self._coerce(other)
 
-        if self.shape != other.shape:
-            raise ValueError(
-                f"GPUArray shapes must match: "
-                f"{self.shape} != {other.shape}"
-            )
-
         if self.context != other.context:
             raise ValueError(
                 "GPUArray objects use different contexts"
