@@ -1,5 +1,3 @@
-import numpy as np
-
 from krnl import nn
 from krnl import Tensor, Device, set_gradient_engine, AutoGrad
 
@@ -20,7 +18,7 @@ def main():
 
     criterion = nn.loss.MSELoss()
 
-    optimizer = nn.optim.MuonAdamAux(
+    optimizer = nn.optim.SGD(
         model._parameters.values(),
         learning_rate=0.001,
     )
@@ -34,23 +32,13 @@ def main():
     for epoch in range(100):
         total_loss = 0.0
 
-        for x_value, y_value in zip(dx, dy):
-            optimizer.zero_grad()
+        prediction = model(Tensor([dx], device=gpu))
+        loss = criterion(prediction, Tensor([dy], device=gpu))
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
 
-            # Create both tensors directly on the GPU
-            x = Tensor([[x_value]], device=gpu)
-            target = Tensor([[y_value]], device=gpu)
-
-            prediction = model(x)
-            loss = criterion(prediction, target)
-
-            loss.backward()
-            optimizer.step()
-
-            loss_value = float(
-                np.asarray(loss.data.get()).reshape(-1)[0]
-            )
-            total_loss += loss_value
+        total_loss += loss.data.get()
 
         if epoch % 10 == 0:
             average_loss = total_loss / len(dx)
