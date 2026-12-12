@@ -54,6 +54,35 @@ def get_gpu_info():
     return result
 
 
+class _KernelProxy:
+    """
+    Cache-backed stand-in for a built ``cl.Program``.
+
+    Accessing ``program.kernel_name`` in pyopencl builds a brand new,
+    independent ``cl.Kernel`` object on every attribute access and emits
+    a ``RepeatedKernelRetrieval`` warning. This proxy resolves each
+    kernel exactly once and returns the same instance afterwards, so a
+    kernel can be launched repeatedly at no retrieval cost.
+    """
+
+    __slots__ = ("_program", "_cache", "_prefix")
+
+    def __init__(self, program, cache, prefix):
+        self._program = program
+        self._cache = cache
+        self._prefix = prefix
+
+    def __getattr__(self, name):
+        key = f"{self._prefix}.{name}"
+        kernel = self._cache.get(key)
+
+        if kernel is None:
+            kernel = cl.Kernel(self._program, name)
+            self._cache[key] = kernel
+
+        return kernel
+
+
 class OpenCLBackend:
     """
     OpenCL backend.
@@ -78,35 +107,74 @@ class OpenCLBackend:
 
         self.queue = cl.CommandQueue(self.context)
 
-        self.elementwise_program = cl.Program(
+        elementwise_program = cl.Program(
             self.context,
             ELEMENTWISE_KERNEL,
         ).build()
 
-        self.matmul_program = cl.Program(
+        matmul_program = cl.Program(
             self.context,
             MATMUL_KERNEL,
         ).build()
 
-        self.transpose_program = cl.Program(
+        transpose_program = cl.Program(
             self.context,
             TRANSPOSE_KERNEL,
         ).build()
 
-        self.elementwise_scaler_program = cl.Program(
+        elementwise_scaler_program = cl.Program(
             self.context,
             ELEMENTWISE_SCALER_KERNELS
         ).build()
 
-        self.softmax_program = cl.Program(
+        softmax_program = cl.Program(
             self.context,
             SOFTMAX_KERNEL,
         ).build()
 
-        self.index_program = cl.Program(
+        index_program = cl.Program(
             self.context,
             INDEX_KERNEL,
         ).build()
+
+        self.programs = {
+            "elementwise": elementwise_program,
+            "matmul": matmul_program,
+            "transpose": transpose_program,
+            "elementwise_scaler": elementwise_scaler_program,
+            "softmax": softmax_program,
+            "index": index_program,
+        }
+
+        # Cache of already-retrieved cl.Kernel objects, keyed by
+        # "program.kernel". Retrieving a kernel from a program is
+        # expensive, so each kernel is resolved only once and the
+        # resulting instance is reused for every later launch.
+        self._kernels = {}
+
+        # Program handles whose kernel attribute access goes through the
+        # cache above, so ``self.elementwise_program.add_f32`` always
+        # returns the same cl.Kernel instance.
+        self.elementwise_program = _KernelProxy(
+            elementwise_program, self._kernels, "elementwise"
+        )
+        self.matmul_program = _KernelProxy(
+            matmul_program, self._kernels, "matmul"
+        )
+        self.transpose_program = _KernelProxy(
+            transpose_program, self._kernels, "transpose"
+        )
+        self.elementwise_scaler_program = _KernelProxy(
+            elementwise_scaler_program,
+            self._kernels,
+            "elementwise_scaler",
+        )
+        self.softmax_program = _KernelProxy(
+            softmax_program, self._kernels, "softmax"
+        )
+        self.index_program = _KernelProxy(
+            index_program, self._kernels, "index"
+        )
 
     @staticmethod
     def _create_context(device_id):
@@ -135,6 +203,29 @@ class OpenCLBackend:
         context = cl.Context(devices=[device])
 
         return context, device
+
+    def _kernel(self, program_name: str, kernel_name: str):
+        """
+        Return a cached ``cl.Kernel`` for *program_name*/*kernel_name*.
+        """
+        key = f"{program_name}.{kernel_name}"
+        kernel = self._kernels.get(key)
+
+        if kernel is None:
+            kernel = cl.Kernel(
+                self.programs[program_name],
+                kernel_name,
+            )
+            self._kernels[key] = kernel
+
+        return kernel
+
+    def _execute_kernel(self, kernel_name: str):
+        """Return the cached kernel for a ``"program.kernel"`` key."""
+        program_name, name = kernel_name.split(".", 1)
+
+        return self._kernel(program_name, name)
+
 
     def upload(self, data):
         data = np.asarray(data, dtype=np.float32)
