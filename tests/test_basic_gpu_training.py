@@ -6,8 +6,8 @@ set_gradient_engine(AutoGrad())
 def main():
     gpu = Device("GPU")
 
-    dx = [float(i) for i in range(10)]
-    dy = [float(i * 2 + 1) for i in range(10)]
+    dx = [[float(i)] for i in range(10)]
+    dy = [[float(i * 2 + 1)] for i in range(10)]
 
     model = nn.Linear(
         in_features=1,
@@ -32,8 +32,8 @@ def main():
     for epoch in range(100):
         total_loss = 0.0
 
-        prediction = model(Tensor([dx], device=gpu))
-        loss = criterion(prediction, Tensor([dy], device=gpu))
+        prediction = model(Tensor(dx, device=gpu))
+        loss = criterion(prediction, Tensor(dy, device=gpu))
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
