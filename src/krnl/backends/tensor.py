@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import krnl
 import numpy as np
 import pyopencl.array as cl_array
 
@@ -17,7 +18,9 @@ def set_gradient_engine(engine: GradEngine):
     """Replace the engine used by tensors created without an explicit one."""
     global _default_grad_engine
     _default_grad_engine = engine
-    print(f"Gradient engine set to: {engine.__class__.__name__}")
+
+    if krnl.verbose:
+        print(f"Gradient engine set to: {engine.__class__.__name__}")
 
 class Tensor:
     def __init__(

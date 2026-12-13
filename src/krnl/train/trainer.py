@@ -1,3 +1,7 @@
+import time
+
+import krnl
+
 from krnl.train.args import TrainerArguments
 from krnl.data.dataloader import DataLoader
 from krnl.nn.model_utils import Module
@@ -39,7 +43,22 @@ class Trainer(object):
         """
         num_batches = len(self.data_loader)
 
+        if krnl.verbose:
+            print(
+                f"[krnl] Training {self.model.__class__.__name__} for "
+                f"{self.args.num_epochs} epoch(s) "
+                f"({num_batches} batch(es) per epoch)"
+            )
+            print(
+                f"[krnl] Optimizer: {self.optimizer.__class__.__name__}, "
+                f"loss: {self.args.loss_function.__class__.__name__}, "
+                f"learning rate: {self.args.learning_rate}"
+            )
+
+        total_steps = 0
+
         for epoch in range(self.args.num_epochs):
+            epoch_start = time.perf_counter()
             epoch_loss = 0.0
             steps_in_epoch = 0
 
@@ -56,6 +75,7 @@ class Trainer(object):
                 batch_loss = loss.item()
                 epoch_loss += batch_loss
                 steps_in_epoch += 1
+                total_steps += 1
 
                 # Per-step logging
                 if log_steps is not None and steps_in_epoch % log_steps == 0:
@@ -72,6 +92,17 @@ class Trainer(object):
                     f"Epoch [{epoch + 1}/{self.args.num_epochs}], "
                     f"Loss: {avg_loss:.4f}"
                 )
+
+            if krnl.verbose:
+                print(
+                    f"[krnl] Epoch {epoch + 1}/{self.args.num_epochs} "
+                    f"finished: {steps_in_epoch} step(s), "
+                    f"avg loss {avg_loss:.4f}, "
+                    f"{time.perf_counter() - epoch_start:.2f}s"
+                )
+
+        if krnl.verbose:
+            print(f"[krnl] Training finished: {total_steps} step(s) total")
 
     def validate(self, val_inputs: Tensor, val_targets: Tensor):
         """Compute the loss on a held-out validation set (no gradient update).

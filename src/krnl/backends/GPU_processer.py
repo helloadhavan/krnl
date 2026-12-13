@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import krnl
 import numbers
 import numpy as np
 import pyopencl as cl
@@ -175,6 +176,16 @@ class OpenCLBackend:
         self.index_program = _KernelProxy(
             index_program, self._kernels, "index"
         )
+
+        if krnl.verbose:
+            print(
+                f"[krnl] OpenCL device: {self.device.name} "
+                f"({self.device.platform.name})"
+            )
+            print(
+                f"[krnl] Built {len(self.programs)} OpenCL program(s): "
+                f"{', '.join(self.programs)}"
+            )
 
     @staticmethod
     def _create_context(device_id):

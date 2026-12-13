@@ -1,4 +1,5 @@
 import pickle
+import krnl
 import numpy as np
 from ..backends.device import Device
 from ..nn.model_utils import Parameter
@@ -44,6 +45,11 @@ def load(path: str, device: Device | None = None) -> dict | Parameter:
         raw = pickle.load(f)
 
     if isinstance(raw, dict):
-        return _reconstruct_value(raw, device)
+        result = _reconstruct_value(raw, device)
+    else:
+        result = _numpy_to_tensor(raw, device)
 
-    return _numpy_to_tensor(raw, device)
+    if krnl.verbose:
+        print(f"[krnl] Loaded {type(result).__name__} from '{path}'")
+
+    return result

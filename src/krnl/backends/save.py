@@ -1,4 +1,5 @@
 import pickle
+import krnl
 import numpy as np
 from ..backends.tensor import Tensor
 from ..backends.GPU_processer import GPUArray
@@ -32,3 +33,6 @@ def save(data: dict | Tensor, path: str) -> None:
 
     with open(path, "wb") as f:
         pickle.dump(safe_data, f)
+
+    if krnl.verbose:
+        print(f"[krnl] Saved {type(data).__name__} to '{path}'")
