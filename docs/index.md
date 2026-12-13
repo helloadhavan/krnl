@@ -14,6 +14,7 @@
 - Common loss functions for regression and learning tasks
 - Dataset and DataLoader for mini-batch training
 - High-level Trainer API with configurable training arguments
+- Opt-in diagnostics via the global `krnl.verbose` switch
 
 ## Table of Contents
 
@@ -25,6 +26,7 @@
 - [Optimizers](optimizers.md) — SGD, Adam, Muon, and MuonAdam
 - [Dataset and DataLoader](data.md) — mini-batch data loading and iteration
 - [Training](training.md) — Trainer, TrainerArguments, and the high-level training loop
+- [Verbose Mode](verbose.md) — enabling library diagnostics with `krnl.verbose`
 - [Saving and Loading](saving_loading.md) — persisting and restoring model and optimizer state
 - [OpenCL Backend](opencl_backend.md) — GPU computation via PyOpenCL
 - [API Reference](api_reference.md) — complete public API listing

@@ -1,5 +1,5 @@
 site_name: krnl
-site_description: a simple ai/ml with autograd library built on numpy and openCL
+site_description: A simple ML framework built on numpy and openCL
 
 theme:
   name: readthedocs
@@ -16,6 +16,7 @@ nav:
   - Optimizers: optimizers.md
   - Dataset and DataLoader: data.md
   - Training: training.md
+  - Verbose Mode: verbose.md
   - Devices: device.md
   - OpenCL Backend: opencl_backend.md
   - Saving and Loading: saving_loading.md

@@ -117,6 +117,9 @@ Runs the training loop for `args.num_epochs` epochs. Each epoch iterates over ev
 
 When both `log_epochs` and `log_steps` are provided, both kinds of messages are emitted.
 
+Set `krnl.verbose = True` to add extra diagnostics (optimizer/loss summary, per-epoch timing,
+and the total step count) alongside this progress output. See [Verbose Mode](verbose.md).
+
 **Example output:**
 
 ```text

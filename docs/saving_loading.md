@@ -134,3 +134,17 @@ print(data.keys()) # dict_keys(['states', 'parameters'])
 ```
 
 All tensor data is stored as `numpy.ndarray` with `dtype=float32`.
+
+## Verbose Output
+
+Set `krnl.verbose = True` to print the saved/restored object type and file path:
+
+```python
+import krnl
+
+krnl.verbose = True
+save(model.get_model_state_dict(), "my_model")
+# [krnl] Saved dict to 'my_model'
+```
+
+See [Verbose Mode](verbose.md) for the full list of diagnostics.

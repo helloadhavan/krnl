@@ -20,7 +20,7 @@ def main():
 
     optimizer = nn.optim.SGD(
         model._parameters.values(),
-        learning_rate=0.001,
+        learning_rate=0.01,
     )
 
     weight = model._parameters["weight"]

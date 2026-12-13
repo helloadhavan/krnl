@@ -21,6 +21,7 @@ The project intentionally stays small, readable, and easy to follow rather than 
 - Dataset and DataLoader for mini-batch training
 - High-level Trainer API with configurable training arguments
 - Model saving and loading
+- Opt-in diagnostics via the global `krnl.verbose` switch
 
 ## Installation
 
@@ -265,6 +266,30 @@ trainer.train(log_epochs=10)
 | `num_epochs` | `10` | Number of training epochs |
 | `optimizer` | `"adam"` | `"adam"`, `"sgd"`, `"muon"`, or `"muon_adam"` |
 | `loss_function` | `"mse"` | `"mse"`, `"mae"`, `"huber"`, or a `BaseCriterion` instance |
+
+## Verbose mode
+
+`krnl` is quiet by default. Set `krnl.verbose = True` to enable optional diagnostics from
+the OpenCL backend, the trainer, the gradient-engine setter, and `save`/`load`.
+
+```python
+import krnl
+
+krnl.verbose = True   # enable diagnostics
+krnl.verbose = False  # restore quiet defaults
+```
+
+Messages are prefixed with `[krnl]` and never change return values or control flow:
+
+```text
+[krnl] OpenCL device: NVIDIA GeForce RTX 3060 (NVIDIA CUDA)
+[krnl] Training Sequential for 2 epoch(s) (7 batch(es) per epoch)
+[krnl] Epoch 1/2 finished: 7 step(s), avg loss 0.8231, 0.01s
+```
+
+`Trainer.train()` still honours its `log_epochs` and `log_steps` arguments; verbose mode
+adds extra library output on top of that progress logging. See
+[Verbose Mode](docs/verbose.md) for details.
 
 ## Saving and loading
 

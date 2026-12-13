@@ -11,6 +11,7 @@ import krnl
 | Name | Type | Description |
 |---|---|---|
 | `krnl.Tensor` | class | Core tensor with autograd support |
+| `krnl.verbose` | `bool` | Global switch for optional library diagnostics (default `False`) |
 | `krnl.Device` | class | CPU/GPU device abstraction |
 | `krnl.GradEngine` | class | Default autograd engine (backward pass + gradient ops) |
 | `krnl.AutoGrad` | class | Backward-closure factories for every tensor operation |
@@ -245,6 +246,7 @@ save(data: dict | Tensor, path: str) -> None
 ```
 
 Serialize a state dict or tensor to a pickle file. All tensors are converted to numpy arrays.
+When `krnl.verbose` is `True`, the saved type and destination path are printed.
 
 ## load
 
@@ -253,6 +255,7 @@ load(path: str, device: Device | None = None) -> dict | Parameter
 ```
 
 Deserialize a pickle file and reconstruct `Parameter` objects from numpy arrays. Defaults to CPU if no device is specified.
+When `krnl.verbose` is `True`, the restored type and source path are printed.
 
 ## Factory Functions
 
