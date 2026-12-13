@@ -52,14 +52,13 @@ def main():
 
     print("\nFinal predictions:")
 
-    for x_value, expected_value in zip(dx, dy):
-        x = Tensor([[x_value]], device=gpu)
-        prediction = model(x)
 
+    prediction = model(Tensor(dx, device=gpu))
+    for inp, pre, exp in zip(dx, prediction.tolist(), dy):
         print(
-            f"x={x_value:.1f}, "
-            f"predicted={prediction.data.get()}, "
-            f"expected={expected_value:.1f}"
+            f"x={inp}, "
+            f"predicted={pre}, "
+            f"expected={exp}"
         )
 
 
