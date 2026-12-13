@@ -56,9 +56,9 @@ def main():
     prediction = model(Tensor(dx, device=gpu))
     for inp, pre, exp in zip(dx, prediction.tolist(), dy):
         print(
-            f"x={inp}, "
-            f"predicted={pre}, "
-            f"expected={exp}"
+            f"x={inp[0]}, "
+            f"predicted={round(pre[0], 2)}, "
+            f"expected={exp[0]}"
         )
 
 
