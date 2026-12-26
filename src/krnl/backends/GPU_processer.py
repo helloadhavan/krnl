@@ -867,6 +867,23 @@ class OpenCLBackend:
 
         return out
 
+    def im2col(self, input_array, kernel_size, stride=1, padding=0):
+        """
+        Convert an image to column format (im2col) for convolution.
+
+        Parameters
+        ----------
+        input_array : cl_array.Array
+            Input image array of shape (channels, height, width).
+        kernel_size : int or tuple
+            Size of the convolution kernel. If an int is provided,
+            it is assumed to be square.
+        stride : int or tuple, optional
+            Stride of the convolution. Default is 1.
+        padding : int or tuple, optional
+            Amount of zero-padding added to the input image. Default is 0.
+        """
+
 
 class GPUArray:
     """
