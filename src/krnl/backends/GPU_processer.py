@@ -883,7 +883,69 @@ class OpenCLBackend:
         padding : int or tuple, optional
             Amount of zero-padding added to the input image. Default is 0.
         """
+        input_array = self._validate_array(input_array, "input_array")
 
+        if input_array.ndim != 3:
+            raise ValueError(
+                "im2col currently supports 3-D arrays only "
+                "(channels, height, width)"
+            )
+
+        channels, height, width = input_array.shape
+
+        if isinstance(kernel_size, int):
+            kernel_height = kernel_width = kernel_size
+        else:
+            kernel_height, kernel_width = kernel_size
+
+        if isinstance(stride, int):
+            stride_height = stride_width = stride
+        else:
+            stride_height, stride_width = stride
+
+        if isinstance(padding, int):
+            pad_height = pad_width = padding
+        else:
+            pad_height, pad_width = padding
+
+        out_height = (
+            (height + 2 * pad_height - kernel_height) // stride_height + 1
+        )
+        out_width = (
+            (width + 2 * pad_width - kernel_width) // stride_width + 1
+        )
+
+        out_shape = (
+            channels * kernel_height * kernel_width,
+            out_height * out_width,
+        )
+
+        out = cl_array.empty(
+            self.queue,
+            out_shape,
+            dtype=np.float32,
+        )
+
+        self.elementwise_program.im2col_f32(
+            self.queue,
+            self._global_size(out.size),
+            None,
+            input_array.data,
+            out.data,
+            np.uint32(channels),
+            np.uint32(height),
+            np.uint32(width),
+            np.uint32(kernel_height),
+            np.uint32(kernel_width),
+            np.uint32(stride_height),
+            np.uint32(stride_width),
+            np.uint32(pad_height),
+            np.uint32(pad_width),
+            np.uint32(out_height),
+            np.uint32(out_width),
+        )
+
+        return out
 
 class GPUArray:
     """
