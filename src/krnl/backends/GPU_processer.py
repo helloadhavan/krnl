@@ -935,18 +935,18 @@ class OpenCLBackend:
             self._global_size(out.size),
             None,
             input_array.data,
-            out.data,
             np.uint32(channels),
             np.uint32(height),
             np.uint32(width),
             np.uint32(kernel_height),
             np.uint32(kernel_width),
-            np.uint32(stride_height),
-            np.uint32(stride_width),
             np.uint32(pad_height),
             np.uint32(pad_width),
+            np.uint32(stride_height),
+            np.uint32(stride_width),
             np.uint32(out_height),
             np.uint32(out_width),
+            out.data,
         )
 
         return out

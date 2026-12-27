@@ -2,12 +2,6 @@ from krnl.backends.GPU_processer import OpenCLBackend
 import numpy as np
 
 def im2col_numpy(input_data, filter_h, filter_w, stride=1, pad=0):
-    """Compute im2col for a single CHW image.
-
-    Returns an array of shape
-    ``(C * filter_h * filter_w, out_h * out_w)``, matching the OpenCL
-    ``im2col`` kernel layout.
-    """
     C, H, W = input_data.shape
     out_h = (H + 2 * pad - filter_h) // stride + 1
     out_w = (W + 2 * pad - filter_w) // stride + 1
