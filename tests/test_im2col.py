@@ -23,12 +23,10 @@ def im2col_numpy(input_data, filter_h, filter_w, stride=1, pad=0):
 def test_im2col():
     backend = OpenCLBackend()
 
-    # Create a random input tensor
     input_data = np.random.rand(3, 5, 5).astype(np.float32)  # (C, H, W)
     filter_h, filter_w = 3, 3
     stride, pad = 1, 1
 
-    # Compute and test im2col
     expected_output = im2col_numpy(
         input_data, filter_h, filter_w, stride=stride, pad=pad
     )
@@ -37,9 +35,14 @@ def test_im2col():
         input_gpu, (filter_h, filter_w), stride=stride, padding=pad
     )
     output_gpu_np = output_gpu.get()
+    output_col2im = backend.col2im(
+        output_gpu, input_data.shape, (filter_h, filter_w), stride=stride, padding=pad
+    )
+    output_col2im_np = output_col2im.get()
     print("Expected Output:\n", expected_output)
     print("GPU Output:\n", output_gpu_np)
     assert np.allclose(expected_output, output_gpu_np), "im2col results do not match!"
+    assert np.allclose(input_data, output_col2im_np), "col2im results do not match!"
 
 if __name__ == "__main__":
     test_im2col()
