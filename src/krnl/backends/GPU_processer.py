@@ -139,6 +139,11 @@ class OpenCLBackend:
             INDEX_KERNEL,
         ).build()
 
+        sliding_kernels_program = cl.Program(
+            self.context,
+            SILIDING_KERNEL,
+        ).build()
+
         self.programs = {
             "elementwise": elementwise_program,
             "matmul": matmul_program,
@@ -146,17 +151,11 @@ class OpenCLBackend:
             "elementwise_scaler": elementwise_scaler_program,
             "softmax": softmax_program,
             "index": index_program,
+            "slide": sliding_kernels_program,
         }
 
-        # Cache of already-retrieved cl.Kernel objects, keyed by
-        # "program.kernel". Retrieving a kernel from a program is
-        # expensive, so each kernel is resolved only once and the
-        # resulting instance is reused for every later launch.
         self._kernels = {}
 
-        # Program handles whose kernel attribute access goes through the
-        # cache above, so ``self.elementwise_program.add_f32`` always
-        # returns the same cl.Kernel instance.
         self.elementwise_program = _KernelProxy(
             elementwise_program, self._kernels, "elementwise"
         )
@@ -176,6 +175,10 @@ class OpenCLBackend:
         )
         self.index_program = _KernelProxy(
             index_program, self._kernels, "index"
+        )
+
+        self.sliding_program = _KernelProxy(
+            sliding_kernels_program, self._kernels, "slide"
         )
 
         if krnl.verbose:
@@ -927,7 +930,7 @@ class OpenCLBackend:
             dtype=np.float32,
         )
 
-        self.elementwise_program.im2col_f32(
+        self.sliding_program.im2col(
             self.queue,
             self._global_size(out.size),
             None,
