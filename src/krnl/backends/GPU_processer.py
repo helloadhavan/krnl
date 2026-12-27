@@ -951,6 +951,92 @@ class OpenCLBackend:
 
         return out
 
+    def col2im(self, col_array, input_shape, kernel_size, stride=1, padding=0):
+        """
+        Convert column format back to image format (col2im) for convolution.
+
+        Parameters
+        ----------
+        col_array : cl_array.Array
+            Input column array of shape (channels * kernel_height * kernel_width, out_height * out_width).
+        input_shape : tuple
+            Shape of the original input image (channels, height, width).
+        kernel_size : int or tuple
+            Size of the convolution kernel. If an int is provided,
+            it is assumed to be square.
+        stride : int or tuple, optional
+            Stride of the convolution. Default is 1.
+        padding : int or tuple, optional
+            Amount of zero-padding added to the input image. Default is 0.
+        """
+
+        col_array = self._validate_array(col_array, "col_array")
+
+        if col_array.ndim != 2:
+            raise ValueError(
+                "col2im currently supports 2-D arrays only "
+                "(channels * kernel_height * kernel_width, out_height * out_width)"
+            )
+
+        channels, height, width = input_shape
+
+        if isinstance(kernel_size, int):
+            kernel_height = kernel_width = kernel_size
+        else:
+            kernel_height, kernel_width = kernel_size
+
+        if isinstance(stride, int):
+            stride_height = stride_width = stride
+        else:
+            stride_height, stride_width = stride
+
+        if isinstance(padding, int):
+            pad_height = pad_width = padding
+        else:
+            pad_height, pad_width = padding
+
+        out_height = (
+            (height + 2 * pad_height - kernel_height) // stride_height + 1
+        )
+        out_width = (
+            (width + 2 * pad_width - kernel_width) // stride_width + 1
+        )
+
+        if col_array.shape != (channels * kernel_height * kernel_width, out_height * out_width):
+            raise ValueError(
+                f"Expected col_array shape {(channels * kernel_height * kernel_width, out_height * out_width)}, "
+                f"got {col_array.shape}"
+            )
+
+        out_shape = (channels, height + 2 * pad_height, width + 2 * pad_width)
+
+        out = cl_array.empty(
+            self.queue,
+            out_shape,
+            dtype=np.float32,
+        )
+
+        self.sliding_program.col2im(
+            self.queue,
+            self._global_size(out.size),
+            None,
+            col_array.data,
+            np.uint32(channels),
+            np.uint32(height),
+            np.uint32(width),
+            np.uint32(kernel_height),
+            np.uint32(kernel_width),
+            np.uint32(pad_height),
+            np.uint32(pad_width),
+            np.uint32(stride_height),
+            np.uint32(stride_width),
+            np.uint32(out_height),
+            np.uint32(out_width),
+            out.data,
+        )
+
+        return out[:, pad_height:pad_height + height, pad_width:pad_width + width]
+
 class GPUArray:
     """
     GPU-resident float32 array.
