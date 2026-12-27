@@ -18,6 +18,7 @@ from .kernels import (
     ELEMENTWISE_SCALER_KERNELS,
     SOFTMAX_KERNEL,
     INDEX_KERNEL,
+    SILIDING_KERNEL
 )
 
 
