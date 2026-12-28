@@ -8,6 +8,7 @@ from .GPU_processer import (
     GPUArray,
     OpenCLBackend,
 )
+from .CPU_processer import CPUBackend
 from .device import Device
 from .grad import GradEngine
 
@@ -59,7 +60,7 @@ class Tensor:
                     backend=self.backend,
                 )
         elif self.device.device == "CPU":
-            self.backend = None
+            self.backend = CPUBackend.instance()
             if isinstance(data, Tensor):
                 data = data.data
             self.data = np.asarray(
@@ -392,7 +393,7 @@ class Tensor:
                     backend=self.backend,
                 )
         elif device.device == "CPU":
-            self.backend = None
+            self.backend = CPUBackend.instance()
             if isinstance(self.data, GPUArray):
                 self.data = self.data.array
 
@@ -472,6 +473,46 @@ class Tensor:
         if self.device.device == "GPU":
             return float(self.data.get().item())
         return float(self.data.item())
+
+    def im2col(self, kernel_size=3, stride=1, padding=0):
+        """Convert this CHW image tensor to column format (im2col)."""
+        result = self.backend.im2col(
+            self.data, kernel_size, stride, padding
+        )
+
+        out = Tensor(
+            result,
+            device=self.device,
+            requires_grad=self.requires_grad,
+            _children=(self,),
+            _op="im2col",
+            grad_engine=self.grad_engine,
+        )
+
+        out._backward = self.grad_engine.im2col_backward(
+            self, out, kernel_size, stride, padding
+        )
+        return out
+
+    def col2im(self, input_shape, kernel_size=3, stride=1, padding=0):
+        """Convert a column-format tensor back to CHW image format (col2im)."""
+        result = self.backend.col2im(
+            self.data, input_shape, kernel_size, stride, padding
+        )
+
+        out = Tensor(
+            result,
+            device=self.device,
+            requires_grad=self.requires_grad,
+            _children=(self,),
+            _op="col2im",
+            grad_engine=self.grad_engine,
+        )
+
+        out._backward = self.grad_engine.col2im_backward(
+            self, out, kernel_size, stride, padding
+        )
+        return out
 
     def tolist(self):
         if self.device.device == "CPU":
