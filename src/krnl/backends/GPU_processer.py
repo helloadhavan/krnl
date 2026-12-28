@@ -1008,7 +1008,7 @@ class OpenCLBackend:
                 f"got {col_array.shape}"
             )
 
-        out_shape = (channels, height + 2 * pad_height, width + 2 * pad_width)
+        out_shape = (channels, height, width)
 
         out = cl_array.empty(
             self.queue,
@@ -1035,7 +1035,7 @@ class OpenCLBackend:
             out.data,
         )
 
-        return out[:, pad_height:pad_height + height, pad_width:pad_width + width]
+        return out
 
 class GPUArray:
     """
