@@ -1350,6 +1350,12 @@ class GPUArray:
             backend=self.backend,
         )
 
+    def im2col(self, kernel_size = 3, stride = 1, padding =0):
+        return self.backend.im2col(self.data, kernel_size, stride, padding)
+
+    def col2im(self, input_shape, kernel_size = 3, stride = 1, padding =0):
+        return self.backend.col2im(self.data, input_shape, kernel_size, stride, padding)
+
     def tolist(self):
         return self.array.get().tolist()
 
